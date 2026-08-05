@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "canvas-fulcrum-502518-i7",
+  "private_key_id": "a3026742fab79e147c4309d59337c1d31177de63",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC76H4zbZgf/47l\n2+l02tlACjoz9KptcPoQAON7JHeHpJtKmOKsEzSIcJWnFDUW5nlymZTyzwJMWVER\nIpAjjl5m5OsyUI93N85H+O6/N4UaGO+MddfBDumkBBBe6eVT4aPDOEXbMdR3vzR7\nTwe31F94SJzQcSRuwwVSnZ1ryAqrr0nOxMNqafHlr/OcPoowAJ7OwCFzCR9oV1Il\nUCUl4Qow9g0dTHfYMf6QKLwCNNN+K37JAH6Zea8ZaAOpNfwEe4gsDYBrBzXqjx2i\nM0U+am8HTrK2/JE6bIoncTz4zE58zE8n1BigbBfNfSPiIx3MnhwpMXg3Ou4lnOBW\nVQhC9G8vAgMBAAECggEAHyqis/j7gGMs2mctQ5qA6iRIHxH3qotQjpL3KBeWU8Mz\nlp3hCtVsoyy5RasOWywC/MUIdXVsVimCTqtC6QLWGY7ii8fc49M3vaxGPSUCSJ/W\nK5/oFzdX/UJHTNbSmKUWOmz8+Sw8p1fpZoJnL1BkPVkd2VzKxCxIl7lYwOW/D1aM\neIhZjTJU4MaVMw/AzNLVrndUgkWRmtTIpekgY227AtuEhntj48aamXkv0D86auYF\nSair+5XSwpON1rwwK/aCjR2P3VIqvqdeFiKCLjXx6ZJpOnAiJ1FZqT6TwRTi44Zt\nTa5WsKE+fLqe8ziOkbYTSUkpCBhjWGHePqNXjnhqwQKBgQDxmSvq8kSkEve7ALjO\njN63WzbOP5nNrFP57UUl0sWi1rqHWTScKaX5jWLZOBftX6OqdQopqDrPL0riP2y8\njYgnZMPkmHS0fMCN1JTl4CLvHjVLm8XRATYBFnawZO/DA0vmazmoBOzEapv1V/VE\nge7YXYn45j2tySCIDFPr+yhh8QKBgQDHHABTsvqgsl+HRsNklDWs012LTxT69oE2\ntoR3eBRT+sqKAVPzoRx5EZFuUb4REsq1xCkRuLpGKe4ExLFMdhY4tBE0UYMB53gQ\nl5QYytjCeiqHcgnBIaBl3fYlJj1jMU9nRiZfHBZzOlh/v152jzP5n+7ZfMLDhcQF\nAChvp9bDHwKBgA/GN3bcoJyx3FjqYCakTfpcy0RGJM2n/ceotUYV7++E46LosSWt\nFngnwhd6sR0/jFkZ0TMNF+HlLZd+GqRo/UXNL3kidyQ9rPjVs28a5k0EhOhN4GmY\nEaWaiN9Vh84MzgzaXWZaA/eDGnG3b30smqKn4NVOeyJ4qlYXr/cNbAKRAoGBAK5w\nmNS7pJpvTARPedY/hvsAPx9SzJXGq5QMueeVO3IL8bCQ00VKLJDhVGGrmfKJXTF8\nR2LwTbo0+AQTcyYC+xr4n24Pz9A2Q9l9g1FpPhi8QVBjF6qt1EILAaCwbO3fgKqB\nKhL/n6eaQXjCZ3dFpQqZFQBULqpwIjkjV0njaOOPAoGAR9BVWbDj82i0W8k8WTmv\nfOXEexHtoBYKkbxZ+ajtw0DbDCOCx/dlDF+T0VEsdqRBHC3NFknX7lORKErSe7HR\nzM9+A2iNWi/EugMnEjqyGtHu/v+Ttls5DEOMx3HhSgwxzOrd/V2bo5TSLKxMqPO/\nd4jnuf0SrS+dPk9IHqBfEO0=\n-----END PRIVATE KEY-----\n",
+  "client_email": "pesquisar-comprovantes@canvas-fulcrum-502518-i7.iam.gserviceaccount.com",
+  "client_id": "103697697373392438970",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/pesquisar-comprovantes%40canvas-fulcrum-502518-i7.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

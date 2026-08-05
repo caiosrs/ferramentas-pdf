@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="text-3xl font-extrabold text-gray-900 mb-8 flex items-center">
+    <i data-lucide="bot" style="width: 32px; height: 32px; color: #1f2937;"></i>
+    Agente IA – Resumidor de PDF
+</h1>
+
+<div style="background:#ecfdf5; padding:16px; border-radius:8px; border:1px solid #bbf7d0; margin-bottom:24px;">
+    <p style="color:#15803d; font-weight:500;">
+        Envie um PDF e o agente irá gerar um resumo inteligente com base em configurações pré-definidas.
+        Você também pode fazer uma pergunta específica sobre o documento.
+    </p>
+</div>
+
+{% if error %}
+<div style="color:red; margin-bottom:15px;">
+    {{ error }}
+</div>
+{% endif %}
+
+<form action="/agente_ia" method="POST" enctype="multipart/form-data">
+
+    <div class="border p-6 rounded-lg shadow-md bg-white space-y-4">
+        <h2 for="pdf_file" class="text-xl font-semibold text-gray-800 flex items-center mb-4">
+            <i data-lucide="upload" class="w-5 h-5 inline-block mr-2"></i>
+            1. Envie o arquivo PDF:
+        </h2>
+        <input type="file" id="arquivo" name="arquivo" accept="application/pdf" required>
+        <p class="mt-2 text-sm text-gray-500">Apenas arquivo <b>.pdf</b> será aceito.</p>
+    </div>
+    </br>
+
+    <div class="border p-6 rounded-lg shadow-md bg-white space-y-4">
+        <h2 class="text-xl font-semibold text-gray-800 flex items-center mb-4">
+            <i data-lucide="message-circle" class="w-5 h-5 inline-block mr-2"></i>
+            2. Pergunta opcional sobre o documento:
+        </h2>
+
+        <textarea name="pergunta"
+                  rows="4"
+                  class="form-control"
+                  placeholder=""></textarea>
+    </div>
+
+    </br>
+
+    <button type="submit"
+        id="submitBtn"
+        class="btn btn-primary">
+        Gerar Resumo
+    </button>
+</form>
+
+<div id="loadingOverlay"
+     style="display:none;
+            position:fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background:rgba(255,255,255,0.85);
+            z-index:1050;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;">
+
+  <div class="spinner-border text-primary mb-3" role="status">
+    <span class="sr-only">Carregando...</span>
+  </div>
+
+  <p class="font-weight-bold text-secondary">
+    Processando documento com IA, aguarde...
+  </p>
+</div>
+
+{% if resumo or error %}
+<div class="modal fade" id="successModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+            {% if resumo %}
+                ✅ Resultado do Agente IA
+            {% else %}
+                ❌ Erro
+            {% endif %}
+        </h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div style="white-space: pre-wrap; font-size: 14px;">
+            {% if resumo %}
+                {{ resumo }}
+            {% else %}
+                {{ error }}
+            {% endif %}
+        </div>
+      </div>
+
+      <div class="modal-footer">
+
+        {% if resumo %}
+        <a href="{{ url_for('baixar_resumo_pdf') }}"
+           class="btn btn-primary">
+          Salvar PDF
+        </a>
+        {% endif %}
+
+        <button type="button"
+                class="btn btn-secondary"
+                data-dismiss="modal">
+          Fechar
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    const form = document.querySelector("form");
+    const loading = document.getElementById("loadingOverlay");
+    const submitBtn = document.getElementById("submitBtn");
+
+    if (form) {
+        form.addEventListener("submit", () => {
+            loading.style.display = "flex";
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processando...";
+        });
+    }
+</script>
+
+{% if resumo or error %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    $('#successModal').modal('show');
+  });
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="d-flex align-items-center mb-4">
+    <i data-lucide="layout-dashboard" class="mr-3" style="width: 30px; height: 30px; color: #4f46e5;"></i>
+    Seja bem-vindo(a)!
+</h1>
+<p>Sua página de ferramentas de Automação de PDFs.</p>
+
+<div class="info-box shadow-md rounded-lg" style="margin-top: 30px; margin-bottom: 30px;">
+    <h2 class="d-flex align-items-center">
+        <i data-lucide="zap" class="mr-2" style="width: 20px; height: 20px; color: #4f46e5;"></i>
+        Visão Geral das Ferramentas
+    </h2>
+    <p style="margin-top: 10px;">
+        Selecione a ferramenta desejada abaixo. Cada módulo é projetado para máxima <b>velocidade e segurança</b> no processamento de documentos.
+    </p>
+</div>
+
+{% if ferramentas %}
+
+{#
+    Renderiza os cards na mesma ordem da navbar:
+    1. envio_emails_criptografados
+    2. proteger_multiplos_pdfs
+    3. proteger_unico_pdf
+    4. separar_pdf
+    5. agente_ia
+    6. pesquisar_comprovantes
+#}
+
+{% set ordem = [
+    'envio_emails_criptografados',
+    'proteger_multiplos_pdfs',
+    'proteger_unico_pdf',
+    'separar_pdf',
+    'agente_ia',
+    'pesquisar_comprovantes'
+] %}
+
+<div class="space-y-4">
+
+    {% for endpoint_key in ordem %}
+        {% for f in ferramentas %}
+            {% if f.endpoint == endpoint_key %}
+
+                {# ── Criptografar & Enviar ── #}
+                {% if f.endpoint == 'envio_emails_criptografados' %}
+                <div class="info-box shadow-md rounded-lg p-6 d-flex align-items-center" style="border-left: 5px solid #4f46e5;">
+                    <div class="mr-3" style="flex-shrink: 0; padding-right: 15px; border-right: 1px solid #e5e7eb;">
+                        <i data-lucide="mail" style="width:32px;height:32px;color:#4f46e5;"></i>
+                    </div>
+                    <div style="flex-grow: 1; padding-left: 15px;">
+                        <h3 style="margin-bottom: 5px;">Criptografar &amp; Enviar</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                            Criptografa PDFs individualmente usando os <b>6 primeiros dígitos do CPF</b> como senha e envia por e-mail para cada destinatário.
+                        </p>
+                        <a class="btn" href="{{ f.url }}" style="text-decoration: underline;">
+                            Ir para Criptografar PDF →
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                {# ── Proteger Múltiplos PDFs ── #}
+                {% if f.endpoint == 'proteger_multiplos_pdfs' %}
+                <div class="info-box shadow-md rounded-lg p-6 d-flex align-items-center" style="border-left: 5px solid #ff0000;">
+                    <div class="mr-3" style="flex-shrink: 0; padding-right: 15px; border-right: 1px solid #e5e7eb;">
+                        <i data-lucide="folder-lock" style="width:32px;height:32px;color:#ff0000;"></i>
+                    </div>
+                    <div style="flex-grow: 1; padding-left: 15px;">
+                        <h3 style="margin-bottom: 5px;">Proteger PDF com Senha em Lote</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                            Aplique uma <b>senha individual</b> a múltiplos documentos, utilizando um arquivo de dados simples.
+                        </p>
+                        <a class="btn" href="{{ f.url }}" style="text-decoration: underline;">
+                            Ir para Proteger Múltiplos PDFs →
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                {# ── Proteger Único PDF ── #}
+                {% if f.endpoint == 'proteger_unico_pdf' %}
+                <div class="info-box shadow-md rounded-lg p-6 d-flex align-items-center" style="border-left: 5px solid #10b981;">
+                    <div class="mr-3" style="flex-shrink: 0; padding-right: 15px; border-right: 1px solid #e5e7eb;">
+                        <i data-lucide="file-lock" style="width:32px;height:32px;color:#10b981;"></i>
+                    </div>
+                    <div style="flex-grow: 1; padding-left: 15px;">
+                        <h3 style="margin-bottom: 5px;">Proteger único PDF com Senha</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                            Proteja um <b>único documento</b>, de forma rápida e simples.
+                        </p>
+                        <a class="btn" href="{{ f.url }}" style="text-decoration: underline;">
+                            Ir para Proteger Único PDF →
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                {# ── Separar PDF ── #}
+                {% if f.endpoint == 'separar_pdf' %}
+                <div class="info-box shadow-md rounded-lg p-6 d-flex align-items-center" style="border-left: 5px solid #f97316;">
+                    <div class="mr-3" style="flex-shrink: 0; padding-right: 15px; border-right: 1px solid #e5e7eb;">
+                        <i data-lucide="scissors-line-dashed" style="width:32px;height:32px;color:#f97316;"></i>
+                    </div>
+                    <div style="flex-grow: 1; padding-left: 15px;">
+                        <h3 style="margin-bottom: 5px;">Separar PDF por Conteúdo</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                            Localize um texto específico e <b>extraia páginas</b> relevantes para criar um novo documento.
+                        </p>
+                        <a class="btn" href="{{ f.url }}" style="text-decoration: underline;">
+                            Ir para Separar PDF →
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                {# ── Agente IA ── #}
+                {% if f.endpoint == 'agente_ia' %}
+                <div class="info-box shadow-md rounded-lg p-6 d-flex align-items-center" style="border-left: 5px solid grey;">
+                    <div class="mr-3" style="flex-shrink: 0; padding-right: 15px; border-right: 1px solid #e5e7eb;">
+                        <i data-lucide="bot" style="width:32px;height:32px;color:grey;"></i>
+                    </div>
+                    <div style="flex-grow: 1; padding-left: 15px;">
+                        <h3 style="margin-bottom: 5px;">Agente IA Resumidor de PDF</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                            Envie um PDF e receba um <b>resumo inteligente</b> com informações estruturadas. Também é possível fazer perguntas específicas sobre o documento.
+                        </p>
+                        <a class="btn" href="{{ f.url }}" style="text-decoration: underline;">
+                            Ir para Agente IA →
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                {# ── Pesquisar Comprovantes ── #}
+                {% if f.endpoint == 'pesquisar_comprovantes' %}
+                <div class="info-box shadow-md rounded-lg p-6 d-flex align-items-center" style="border-left: 5px solid #0ea5e9;">
+                    <div class="mr-3" style="flex-shrink: 0; padding-right: 15px; border-right: 1px solid #e5e7eb;">
+                        <i data-lucide="search" style="width:32px;height:32px;color:#0ea5e9;"></i>
+                    </div>
+                    <div style="flex-grow: 1; padding-left: 15px;">
+                        <h3 style="margin-bottom: 5px;">Pesquisar Comprovantes</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                            Localize comprovantes por <b>matrícula, CPF, nome, período</b> ou tipo de documento de forma rápida.
+                        </p>
+                        <a class="btn" href="{{ f.url }}" style="text-decoration: underline;">
+                            Ir para Pesquisar Comprovantes →
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="info-box shadow-md rounded-lg p-6" style="border-left: 5px solid #dc2626; margin-top: 20px;">
+    <div class="d-flex align-items-center">
+        <i data-lucide="shield-x" style="width:32px;height:32px;color:#dc2626; flex-shrink:0; margin-right:15px;"></i>
+        <div>
+            <h3 style="margin-bottom: 5px; color: #dc2626;">Nenhuma ferramenta disponível</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 0;">
+                Você não possui nenhuma ferramenta liberada. Entre em contato com o administrador do sistema.
+            </p>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

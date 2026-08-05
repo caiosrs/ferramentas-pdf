@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="d-flex align-items-center mb-4">
+    <i data-lucide="search" style="width: 32px; height: 32px; color: #1f2937;"></i>
+    Pesquisar Comprovantes
+</h1>
+
+<div style="background:#ecfdf5; padding:16px; border-radius:8px; border:1px solid #bbf7d0; margin-bottom:28px;">
+    <p style="color:#15803d; font-weight:500; margin:0;">
+        Pesquise os comprovantes informando empresa, estabelecimento, período de datas, funcionário, conta débito ou conta crédito.
+        Os arquivos são buscados diretamente no Google Drive.
+    </p>
+</div>
+
+{% if erro_busca %}
+<div class="bg-red-100 p-4 rounded-lg border border-red-300 text-red-700 mb-6 font-medium">
+    <i data-lucide="x-circle" class="w-5 h-5 inline-block mr-2"></i>
+    {{ erro_busca }}
+</div>
+{% endif %}
+
+<!-- ── Filtros ── -->
+<div class="border p-6 rounded-lg shadow-md bg-white" style="margin-bottom:24px;">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4 d-flex align-items-center">
+        <i data-lucide="filter" class="w-5 h-5 inline-block mr-2"></i>
+        Filtros de pesquisa
+    </h2>
+
+    <form method="POST" id="formPesquisa">
+        <input type="hidden" name="acao" value="pesquisar">
+
+        <!-- Linha 1: Empresa e Estabelecimento lado a lado -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px;">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    <i data-lucide="building-2" style="width:13px;height:13px;display:inline;"></i>
+                    Empresa (Resumida)
+                </label>
+                <input type="text" name="empresa" class="form-control"
+                       value="{{ filtros.empresa | default('', true) }}"
+                       placeholder="4 prim. chars">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    <i data-lucide="store" style="width:13px;height:13px;display:inline;"></i>
+                    Estabelecimento
+                </label>
+                <input type="text" name="estabelecimento" class="form-control"
+                       value="{{ filtros.estabelecimento | default('', true) }}"
+                       placeholder="Nome completo">
+            </div>
+        </div>
+
+        <!-- Linha 2: Data (Período de / até) -->
+        <div style="margin-bottom:16px;">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+                <i data-lucide="calendar" style="width:13px;height:13px;display:inline;"></i>
+                Período (Data Inicial até Data Final)
+            </label>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <input type="date" name="data_inicio" class="form-control"
+                       value="{{ filtros.data_inicio | default('', true) }}">
+                <span style="color:#6b7280; font-weight:500;">até</span>
+                <input type="date" name="data_fim" class="form-control"
+                       value="{{ filtros.data_fim | default('', true) }}">
+            </div>
+        </div>
+
+        <!-- Linha 3: Funcionário (Apenas um campo) -->
+        <div style="margin-bottom:16px;">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+                <i data-lucide="user" style="width:13px;height:13px;display:inline;"></i>
+                Funcionário
+            </label>
+            <input type="text" name="funcionario" class="form-control"
+                   value="{{ filtros.funcionario | default('', true) }}"
+                   placeholder="Nome do funcionário">
+        </div>
+
+        <!-- Linha 4: Conta Débito e Conta Crédito lado a lado -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:20px;">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    <i data-lucide="credit-card" style="width:13px;height:13px;display:inline;"></i>
+                    Conta Débito
+                </label>
+                <input type="text" name="contadeb" class="form-control"
+                       value="{{ filtros.contadeb | default('', true) }}"
+                       placeholder="Conta débito">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    <i data-lucide="credit-card" style="width:13px;height:13px;display:inline;"></i>
+                    Conta Crédito
+                </label>
+                <input type="text" name="contacre" class="form-control"
+                       value="{{ filtros.contacre | default('', true) }}"
+                       placeholder="Conta crédito">
+            </div>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:center;">
+            <button type="submit" id="btnPesquisar"
+                    style="background:#0ea5e9; color:white; min-width:160px;
+                           padding:11px 20px; border-radius:10px; border:none; font-weight:600; cursor:pointer;">
+                <i data-lucide="search" style="width:16px;height:16px;display:inline;margin-right:6px;"></i>
+                Pesquisar
+            </button>
+
+            <a href="{{ url_for('pesquisar_comprovantes') }}"
+               style="background:#f3f4f6; color:#374151; border:1px solid #d1d5db; padding:11px 20px;
+                      border-radius:10px; font-weight:600; text-align:center; display:inline-block;
+                      text-decoration:none;">
+                Limpar Filtros
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- ── Modal de Resultados ── -->
+{% if resultados is not none %}
+<div class="modal fade" id="modalResultados" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header" style="background:#f0f9ff; border-bottom:1px solid #bae6fd;">
+                <h5 class="modal-title" style="color:#1f2937; font-weight:600; display:flex; align-items:center; gap:8px;">
+                    <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+                    Resultados
+                    <span style="font-size:0.85rem; font-weight:500; color:#6b7280;">
+                        — {{ resultados | length }} registro(s) encontrado(s)
+                    </span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+
+            <div class="modal-body" style="max-height:70vh; overflow-y:auto; padding:20px;">
+
+                {% if resultados %}
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.875rem;">
+                        <thead>
+                            <tr style="background:#f0f9ff; border-bottom:2px solid #bae6fd;">
+                                <th style="padding:10px 12px; text-align:left; color:#0369a1;">#</th>
+                                <th style="padding:10px 12px; text-align:left; color:#0369a1;">Empresa</th>
+                                <th style="padding:10px 12px; text-align:left; color:#0369a1;">Estabelecimento</th>
+                                <th style="padding:10px 12px; text-align:left; color:#0369a1;">Data</th>
+                                <th style="padding:10px 12px; text-align:left; color:#0369a1;">Funcionário</th>
+                                <th style="padding:10px 12px; text-align:left; color:#0369a1;">C. Débito</th>
+                                <th style="padding:10px 12px; text-align:left; color:#0369a1;">C. Crédito</th>
+                                <th style="padding:10px 12px; text-align:center; color:#0369a1;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in resultados %}
+                            <tr style="border-bottom:1px solid #e0f2fe;"
+                                onmouseover="this.style.background='#f0f9ff'"
+                                onmouseout="this.style.background='transparent'">
+
+                                <td style="padding:10px 12px; color:#6b7280; font-size:0.8rem;">{{ loop.index }}</td>
+
+                                <td style="padding:10px 12px;">
+                                    <span style="background:#e0f2fe; color:#0369a1; padding:3px 8px;
+                                                 border-radius:20px; font-size:0.78rem; font-weight:600;">
+                                        {{ r.empresa }}
+                                    </span>
+                                </td>
+
+                                <td style="padding:10px 12px; color:#374151;">{{ r.estabelecimento }}</td>
+                                <td style="padding:10px 12px; font-weight:500;">{{ r.data }}</td>
+                                <td style="padding:10px 12px;">{{ r.funcionario }}</td>
+                                <td style="padding:10px 12px; font-family:monospace; color:#374151;">{{ r.contadeb }}</td>
+                                <td style="padding:10px 12px; font-family:monospace; color:#374151;">{{ r.contacre }}</td>
+
+                                <td style="padding:10px 12px; text-align:center;">
+                                    <div style="display:flex; gap:8px; justify-content:center;">
+                                        <a href="{{ url_for('visualizar_comprovante') }}?file_id={{ r.drive_file_id | urlencode }}&nome={{ r.arquivo | urlencode }}"
+                                           class="btn-visualizar-link"
+                                           title="Visualizar PDF"
+                                           style="display:inline-flex; align-items:center; gap:5px;
+                                                  background:#eef2ff; color:#4f46e5; padding:6px 12px;
+                                                  border-radius:8px; font-weight:600; font-size:0.82rem;
+                                                  text-decoration:none; white-space:nowrap;">
+                                            <i data-lucide="eye" style="width:14px;height:14px;"></i>
+                                            Visualizar
+                                        </a>
+
+                                        <a href="{{ url_for('baixar_comprovante') }}?file_id={{ r.drive_file_id | urlencode }}&nome={{ r.arquivo | urlencode }}"
+                                           title="Baixar arquivo"
+                                           style="display:inline-flex; align-items:center; gap:5px;
+                                                  background:#f0fdf4; color:#16a34a; padding:6px 12px;
+                                                  border-radius:8px; font-weight:600; font-size:0.82rem;
+                                                  text-decoration:none; white-space:nowrap;">
+                                            <i data-lucide="download" style="width:14px;height:14px;"></i>
+                                            Baixar
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+
+                <div style="text-align:center; padding:48px 0; color:#9ca3af;">
+                    <i data-lucide="file-x-2" style="width:52px;height:52px; margin:0 auto 14px; display:block; color:#d1d5db;"></i>
+                    <p style="font-size:0.95rem;">Nenhum comprovante encontrado com os filtros informados.</p>
+                    <p style="font-size:0.85rem; margin-top:6px;">Tente ampliar os critérios de busca.</p>
+                </div>
+
+                {% endif %}
+            </div>
+
+            <div class="modal-footer d-flex justify-content-between align-items-center"
+                style="border-top:1px solid #e5e7eb;">
+
+                {% if resultados and resultados | length > 0 %}
+                <button type="button" id="btnBaixarZip"
+                        onclick="baixarTodosZip()"
+                        style="display:inline-flex; align-items:center; gap:6px;
+                               background:#16a34a; color:#fff; border:none; padding:8px 14px;
+                               border-radius:8px; font-weight:600; cursor:pointer;">
+                    <i data-lucide="download" style="width:16px;height:16px;"></i>
+                    Baixar Todos (ZIP)
+                </button>
+                {% else %}
+                <div></div>
+                {% endif %}
+
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    Fechar Resultados
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Form oculto para baixar ZIP — FORA da modal para o Bootstrap não interceptar -->
+<form id="formBaixarZip" method="POST"
+      action="{{ url_for('baixar_todos_zip') }}"
+      target="_self"
+      style="display:none;">
+    <input type="hidden" name="itens" id="inputItensZip" value="">
+</form>
+
+<!-- Loading overlay (z-index 1080 para ficar acima das modais) -->
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.9); z-index:1080;
+            align-items:center; justify-content:center; flex-direction:column;">
+    <div class="spinner-border text-primary mb-3" role="status"></div>
+    <p class="font-weight-bold text-secondary" id="loadingMsg">Pesquisando no Google Drive, aguarde...</p>
+</div>
+
+<!-- Modal visualizador PDF -->
+<div class="modal fade" id="modalVisualizador" tabindex="-1" role="dialog" style="z-index:1070;">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#f0f9ff; border-bottom:1px solid #bae6fd;">
+                <h5 class="modal-title" style="color:#0369a1;">
+                    <i data-lucide="file-text" style="width:18px;height:18px;display:inline;margin-right:8px;"></i>
+                    Visualizar Comprovante
+                </h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body" style="padding:0; height:80vh;">
+                <iframe id="iframePDF" src="" style="width:100%; height:100%; border:none;"></iframe>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (typeof lucide !== "undefined") lucide.createIcons();
+
+    {% if resultados is not none %}
+    $("#modalResultados").modal("show");
+    $("#modalResultados").on("shown.bs.modal", function () {
+        if (typeof lucide !== "undefined") lucide.createIcons();
+    });
+    {% endif %}
+
+    const formPesq   = document.getElementById("formPesquisa");
+    const loading    = document.getElementById("loadingOverlay");
+    const btnPesq    = document.getElementById("btnPesquisar");
+
+    if (formPesq) {
+        formPesq.addEventListener("submit", function () {
+            loading.style.display = "flex";
+            if (btnPesq) { btnPesq.disabled = true; btnPesq.innerText = "Pesquisando..."; }
+        });
+    }
+
+    document.querySelectorAll(".btn-visualizar-link").forEach(function (link) {
+        link.addEventListener("click", function (e) {
+            e.preventDefault();
+            document.getElementById("iframePDF").src = this.href;
+            $("#modalResultados").modal("hide");
+            $("#modalVisualizador").modal("show");
+        });
+    });
+
+    $("#modalVisualizador").on("hidden.bs.modal", function () {
+        {% if resultados is not none and resultados | length > 0 %}
+        $("#modalResultados").modal("show");
+        {% endif %}
+    });
+});
+</script>
+
+<script>
+function baixarTodosZip() {
+    // Coleta file_ids dos links "Baixar" individuais na tabela de resultados
+    const linksDownload = document.querySelectorAll("a[title='Baixar arquivo']");
+    const itens = [];
+
+    linksDownload.forEach(function(link) {
+        try {
+            const url    = new URL(link.href, window.location.origin);
+            const fileId = url.searchParams.get("file_id");
+            const nome   = url.searchParams.get("nome");
+            if (fileId) {
+                itens.push({ file_id: fileId, nome: nome || (fileId + ".pdf") });
+            }
+        } catch(e) {}
+    });
+
+    if (itens.length === 0) {
+        alert("Nenhum arquivo encontrado para baixar. Faça a pesquisa primeiro.");
+        return;
+    }
+
+    // Feedback visual no botão
+    const btn = document.getElementById("btnBaixarZip");
+    if (btn) {
+        btn.disabled  = true;
+        btn.innerText = "Gerando ZIP (" + itens.length + " arquivo(s))...";
+    }
+
+    // Mostra o loading overlay
+    const loading = document.getElementById("loadingOverlay");
+    const msgEl   = document.getElementById("loadingMsg");
+    if (loading) {
+        if (msgEl) msgEl.innerText = "Baixando " + itens.length + " arquivo(s) do Google Drive e compactando, aguarde...";
+        loading.style.display = "flex";
+    }
+
+    // Envia a requisição via Fetch para capturar o binário sem travar a página
+    fetch("{{ url_for('baixar_todos_zip') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: "itens=" + encodeURIComponent(JSON.stringify(itens))
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Erro no servidor ao gerar o arquivo ZIP.");
+        }
+        return response.blob();
+    })
+    .then(blob => {
+        // Cria um link temporário para disparar o download automático do Blob no browser
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        
+        // Define o nome padrão do arquivo ZIP com data/hora atual
+        const dataAtual = new Date().toISOString().slice(0,10).replace(/-/g,'');
+        a.download = "comprovantes_" + dataAtual + ".zip";
+        
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+    })
+    .catch(error => {
+        console.error("Erro:", error);
+        alert("Ocorreu um erro ao baixar os arquivos em ZIP. Tente novamente.");
+    })
+    .finally(() => {
+        // Esconde o loading e restaura o botão
+        if (loading) loading.style.display = "none";
+        if (btn) {
+            btn.disabled  = false;
+            btn.innerHTML = '<i data-lucide="download" style="width:16px;height:16px;display:inline;margin-right:4px;"></i> Baixar Todos (ZIP)';
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+    });
+}
+</script>
+
+{% endblock %}

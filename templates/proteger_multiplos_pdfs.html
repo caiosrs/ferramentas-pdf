@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="text-3xl font-extrabold text-gray-900 mb-8 flex items-center">
+    <i data-lucide="folder-lock" style="width: 32px; height: 32px;"></i>
+    Proteger Múltiplos PDFs
+</h1>
+
+<div style="background:#ecfdf5; padding:16px; border-radius:8px; border:1px solid #bbf7d0; margin-bottom:24px;">
+    <p style="color:#15803d; font-weight:500;">
+        Envie um arquivo <b>ZIP contendo os PDFs</b> e um arquivo XLSX com os nomes e senhas.
+        <br>
+        O XLSX deve conter: <b>Coluna 1: Nome exato do PDF | Coluna 2: Senha</b>
+    </p>
+
+    <div class="modelo-download">
+        <div class="modelo-download-texto">
+            <strong>Modelo da planilha</strong>
+            <small>Baixe o modelo, preencha os dados e envie sem alterar a ordem das colunas.</small>
+        </div>
+        <a href="{{ url_for('static', filename='modelos/modelo-proteger_multiplos_pdfs.xlsx') }}"
+           class="modelo-download-link">
+            <i data-lucide="download" style="width:18px;height:18px;"></i>
+            Clique aqui para baixar
+        </a>
+    </div>
+</div>
+
+{% if error %}
+<div class="bg-red-100 p-4 rounded-lg border border-red-300 text-red-700 mb-6 font-medium">
+    <i data-lucide="x-circle" class="w-5 h-5 inline-block mr-2"></i>
+    ERRO: {{ error }}
+</div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data" class="space-y-8">
+
+    <div class="border p-6 rounded-lg shadow-md bg-white">
+
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+            <i data-lucide="file-text" class="w-5 h-5 inline-block mr-2"></i>
+            1. Arquivo de Senhas
+        </h2>
+
+        <input type="file"
+               name="dados_file"
+               id="dados_file"
+               required
+               accept=".xlsx"
+               class="block w-full text-sm text-gray-500
+               file:mr-4 file:py-2 file:px-4
+               file:rounded-full file:border-0
+               file:text-sm file:font-semibold
+               file:bg-blue-50 file:text-blue-700
+               hover:file:bg-blue-100 cursor-pointer">
+
+        <p class="mt-2 text-sm text-gray-500">Apenas arquivos <b>.xlsx</b> são aceitos.</p>
+    </div>
+
+    <br>
+
+    <div class="border p-6 rounded-lg shadow-md bg-white">
+
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+            <i data-lucide="package" class="w-5 h-5 inline-block mr-2"></i>
+            2. Arquivo ZIP com PDFs
+        </h2>
+
+        <input type="file"
+               name="zip_file"
+               id="zip_file"
+               required
+               accept=".zip"
+               class="block w-full text-sm text-gray-500
+               file:mr-4 file:py-2 file:px-4
+               file:rounded-full file:border-0
+               file:text-sm file:font-semibold
+               file:bg-blue-50 file:text-blue-700
+               hover:file:bg-blue-100 cursor-pointer">
+
+               <p class="mt-2 text-sm text-gray-500">Apenas arquivos <b>.zip</b> são aceitos.</p>
+    </div>
+
+    <br>
+
+    <button type="submit" id="submitBtn" class="btn btn-primary">
+        Proteger PDFs
+    </button>
+
+</form>
+
+<div id="loadingOverlay"
+     style="display:none;
+            position:fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background:rgba(255,255,255,0.85);
+            z-index:1050;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;">
+
+  <div class="spinner-border text-primary mb-3" role="status"></div>
+
+  <p class="font-weight-bold text-secondary">
+    Processando arquivos, aguarde...
+  </p>
+
+</div>
+
+{% if success %}
+
+<div class="modal fade" id="successModal" tabindex="-1">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">✅ Processo concluído</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p>Os PDFs foram protegidos com sucesso.</p>
+      </div>
+
+      <div class="modal-footer">
+
+        {% if zip_ready %}
+        <a href="{{ url_for('download_zip') }}" class="btn btn-primary">
+           Baixar arquivos
+        </a>
+        {% endif %}
+
+        <button class="btn btn-secondary" data-dismiss="modal">
+            Fechar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endif %}
+
+<script>
+if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+}
+
+// Validação client-side: garantir apenas .xlsx
+document.getElementById("dados_file").addEventListener("change", function () {
+    const file = this.files[0];
+    if (file && !file.name.toLowerCase().endsWith(".xlsx")) {
+        alert("Por favor, envie apenas arquivos .xlsx.");
+        this.value = "";
+    }
+});
+
+const form = document.querySelector("form");
+const loading = document.getElementById("loadingOverlay");
+const submitBtn = document.getElementById("submitBtn");
+
+if (form) {
+    form.addEventListener("submit", () => {
+        loading.style.display = "flex";
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Processando...";
+    });
+}
+</script>
+
+{% if success %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    $('#successModal').modal('show');
+});
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,11 @@
+body {
+    background: #f8f9fa;
+}
+
+.card {
+    border-radius: 16px;
+}
+
+h1 {
+    color: #003b8e !important;
+}

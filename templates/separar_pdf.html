@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="text-3xl font-extrabold text-gray-900 mb-8 flex items-center">
+    <i data-lucide="scissors-line-dashed" style="width: 32px; height: 32px; color: #1f2937;"></i>
+    Separar PDF
+</h1>
+
+<div style="background:#ecfdf5; padding:16px; border-radius:8px; border:1px solid #bbf7d0; margin-bottom:24px;">
+    <p style="color:#15803d; font-weight:500;">
+        Envie um PDF, informe o nome desejado e o prefixo a ser buscado dentro do documento.
+    </p>
+</div>
+
+{% if error %}
+<div class="bg-red-100 p-4 rounded-lg border border-red-300 text-red-700 mb-6 font-medium">
+    <i data-lucide="x-circle" class="w-5 h-5 inline-block mr-2"></i>
+    ERRO: {{ error }}
+</div>
+{% endif %}
+
+<form action="{{ url_for('separar_pdf') }}" method="POST" enctype="multipart/form-data">
+
+    <div class="border p-6 rounded-lg shadow-md bg-white space-y-4">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+            <i data-lucide="arrow-up-a-z" class="w-5 h-5 inline-block mr-2"></i>
+            1. Nome para buscar no PDF:
+        </h2>
+        <input type="text" id="nome_busca" name="nome_busca"
+               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm
+                      focus:outline-none focus:ring-primary focus:border-primary" required>
+    </div>
+    <br>
+
+    <div class="border p-6 rounded-lg shadow-md bg-white space-y-4">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+            <i data-lucide="settings-2" class="w-5 h-5 inline-block mr-2"></i>
+            2. Prefixo para nome do arquivo <b>(ex: CPF: )</b>
+        </h2>
+        <input type="text" id="prefixo_arquivo" name="prefixo_arquivo"
+               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm
+                      focus:outline-none focus:ring-primary focus:border-primary" required>
+    </div>
+    <br>
+
+    <div class="border p-6 rounded-lg shadow-md bg-white space-y-4">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+            <i data-lucide="upload" class="w-5 h-5 inline-block mr-2"></i>
+            3. Envie o arquivo PDF:
+        </h2>
+        <input type="file" id="pdf_file" name="pdf_file" accept="application/pdf" required>
+        <p class="mt-2 text-sm text-gray-500">Apenas arquivo <b>.pdf</b> será aceito.</p>
+    </div>
+    <br>
+
+    <button type="submit" id="submitBtn" class="btn btn-primary">
+        Separar PDFs
+    </button>
+</form>
+
+<div id="loadingOverlay"
+     style="display:none;
+            position:fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background:rgba(255,255,255,0.85);
+            z-index:1050;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;">
+
+  <div class="spinner-border text-primary mb-3" role="status">
+    <span class="sr-only">Carregando...</span>
+  </div>
+
+  <p class="font-weight-bold text-secondary">
+    Processando arquivos, aguarde...
+  </p>
+</div>
+
+{% if success %}
+<div class="modal fade" id="successModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">✅ Processo concluído</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p>Os PDFs foram separados com sucesso.</p>
+      </div>
+
+      <div class="modal-footer">
+        {% if zip_ready %}
+        <a href="{{ url_for('download_zip') }}" class="btn btn-primary">
+          Baixar arquivos
+        </a>
+        {% endif %}
+
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+          Fechar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    const form = document.querySelector("form");
+    const loading = document.getElementById("loadingOverlay");
+    const submitBtn = document.getElementById("submitBtn");
+
+    if (form) {
+        form.addEventListener("submit", () => {
+            loading.style.display = "flex";
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processando...";
+        });
+    }
+</script>
+
+{% if success %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    $('#successModal').modal('show');
+  });
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="text-align: center; margin-top: 60px;">
+
+    <div class="info-box shadow-md rounded-lg p-6 d-inline-block" style="border-left: 5px solid #dc2626; max-width: 520px; text-align: left;">
+
+        <div class="d-flex align-items-center mb-3">
+            <i data-lucide="shield-x" style="width:40px; height:40px; color:#dc2626; flex-shrink:0; margin-right:15px;"></i>
+            <h2 style="margin: 0; color: #dc2626;">Acesso Negado</h2>
+        </div>
+
+        <p style="margin-bottom: 8px;">
+            Você <b>não tem permissão</b> para acessar esta ferramenta,
+            ou o link utilizado é <b>inválido</b>/<b>expirado</b>.
+        </p>
+
+        <p style="color: #6b7280; font-size: 0.88rem; margin-bottom: 20px;">
+            Entre em contato com o administrador do sistema para solicitar acesso.
+        </p>        
+
+    </div>
+
+</div>
+
+{% endblock %}

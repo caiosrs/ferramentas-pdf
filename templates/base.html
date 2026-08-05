@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Gestão de PDFs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/icone-i.ico') }}" type="image/x-icon">
+    <style>
+        :root {
+            --color-link-active-icon: #4338ca;
+        }
+
+        .sidebar a.active-link {
+            background: #eef2ff;
+            color: #4338ca !important;
+            font-weight: 700;
+            border-left: 3px solid #4338ca;
+            padding-left: 11px;
+        }
+
+        .sidebar a.active-link i {
+            color: #4338ca !important;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h3 class="d-flex align-items-center">
+        <i data-lucide="file-check-2" class="mr-2" style="width: 20px; height: 20px; color: var(--color-link-active-icon, #4338ca);"></i>
+        Menu de Ferramentas
+    </h3>
+    <p>Acesse as ferramentas de automação:</p>
+
+    <ul>
+
+        {# Início — sempre visível se tiver token na sessão #}
+        <li>
+            <a href="{{ url_for('home') }}{% if session.get('k_token') %}?k={{ session['k_token'] }}{% endif %}"
+               {% if request.path == url_for('home') %}class="active-link"{% endif %}>
+                <i data-lucide="home" class="mr-2" style="width: 16px; height: 16px;"></i> Início
+            </a>
+        </li>
+
+        {# Links dinâmicos — só aparecem se a ferramenta estiver liberada para o usuário #}
+        {% set ferramentas_sessao = session.get('ferramentas_liberadas', []) %}
+        {% set k = session.get('k_token', '') %}
+
+        {% if 'envio_emails_criptografados' in ferramentas_sessao %}
+        <li>
+            <a href="{{ url_for('envio_emails_criptografados') }}"
+               {% if 'envio_emails_criptografados' in request.path %}class="active-link"{% endif %}>
+                <i data-lucide="mail" class="mr-2" style="width: 16px; height: 16px;"></i> Criptografar &amp; Enviar
+            </a>
+        </li>
+        {% endif %}
+
+        {% if 'proteger_multiplos_pdfs' in ferramentas_sessao %}
+        <li>
+            <a href="{{ url_for('proteger_multiplos_pdfs') }}"
+               {% if 'proteger_multiplos_pdfs' in request.path %}class="active-link"{% endif %}>
+                <i data-lucide="folder-lock" class="mr-2" style="width: 16px; height: 16px;"></i> Proteger Múltiplos PDFs
+            </a>
+        </li>
+        {% endif %}
+
+        {% if 'proteger_unico_pdf' in ferramentas_sessao %}
+        <li>
+            <a href="{{ url_for('proteger_unico_pdf') }}"
+               {% if 'proteger_unico_pdf' in request.path %}class="active-link"{% endif %}>
+                <i data-lucide="file-lock" class="mr-2" style="width: 16px; height: 16px;"></i> Proteger Único PDF
+            </a>
+        </li>
+        {% endif %}
+
+        {% if 'separar_pdf' in ferramentas_sessao %}
+        <li>
+            <a href="{{ url_for('separar_pdf') }}"
+               {% if 'separar_pdf' in request.path %}class="active-link"{% endif %}>
+                <i data-lucide="scissors-line-dashed" class="mr-2" style="width: 16px; height: 16px;"></i> Separar PDF
+            </a>
+        </li>
+        {% endif %}
+
+        {% if 'agente_ia' in ferramentas_sessao %}
+        <li>
+            <a href="{{ url_for('agente_ia') }}"
+               {% if 'agente_ia' in request.path %}class="active-link"{% endif %}>
+                <i data-lucide="bot" class="mr-2" style="width: 16px; height: 16px;"></i> Agente IA
+            </a>
+        </li>
+        {% endif %}
+
+        {% if 'pesquisar_comprovantes' in ferramentas_sessao %}
+        <li>
+            <a href="{{ url_for('pesquisar_comprovantes') }}"
+               {% if 'pesquisar_comprovantes' in request.path %}class="active-link"{% endif %}>
+                <i data-lucide="search" class="mr-2" style="width: 16px; height: 16px;"></i> Pesquisar Comprovantes
+            </a>
+        </li>
+        {% endif %}
+
+    </ul>
+</div>
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+<script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lucide.min.js') }}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        lucide.createIcons();
+    });
+</script>
+
+</body>
+</html>
